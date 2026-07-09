@@ -186,7 +186,7 @@ _DESTRUCTIVE = [
      "git force push (rewrites remote history)"),
     (r'\bgit\s+reset\s+--hard\b',
      "git reset --hard (destroys uncommitted changes)"),
-    (r'\bgit\s+rebase\b(?!.*\b(?:--continue|--abort|--skip)\b)',
+    (r'\bgit\s+rebase\b(?!\s+--(?:continue|abort|skip)(?:\s|$))',
      "git rebase (rewrites commit history)"),
     (r'\bgit\s+branch\s+-D\b',
      "git branch force delete"),
