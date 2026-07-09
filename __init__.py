@@ -124,8 +124,11 @@ Command: `{command}`
 
 _SYSTEM_LEVEL = [
     # systemctl destructive operations
-    (r'\bsystemctl\s+(restart|reload|stop|disable|mask|isolate)\b',
+    (r'\bsystemctl\s+(restart|reload|stop|disable|mask|isolate|rescue|emergency|kexec)\b',
      "systemctl destructive operation"),
+    # reboot / shutdown / poweroff / halt
+    (r'\b(?:reboot|shutdown|poweroff|halt|telinit)\b',
+     "system power-state change (reboot/shutdown/halt)"),
     # modprobe (kernel module loading/unloading)
     (r'\bmodprobe\b',
      "kernel module operation (modprobe)"),
@@ -158,8 +161,8 @@ _SYSTEM_LEVEL = [
     # gnome-session-quit
     (r'\bgnome-session-quit\b',
      "GNOME session termination"),
-    # sudo writes to /etc
-    (r'\bsudo\b.*(?:>\s*/etc/|tee\s+/etc/|sed\s+.*/etc/)',
+    # sudo writes to /etc (tee, cp, mv, install, redirect, sed, etc.)
+    (r'\bsudo\b.*(?:>\s*/etc/|tee\s+/etc/|sed\s+.*/etc/|cp\b.*/etc/|mv\b.*/etc/|install\b.*/etc/)',
      "sudo write to /etc"),
 ]
 
@@ -183,7 +186,7 @@ _DESTRUCTIVE = [
      "git force push (rewrites remote history)"),
     (r'\bgit\s+reset\s+--hard\b',
      "git reset --hard (destroys uncommitted changes)"),
-    (r'\bgit\s+rebase\b',
+    (r'\bgit\s+rebase\b(?!.*\b(?:--continue|--abort|--skip)\b)',
      "git rebase (rewrites commit history)"),
     (r'\bgit\s+branch\s+-D\b',
      "git branch force delete"),

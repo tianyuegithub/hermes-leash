@@ -1,7 +1,7 @@
 ---
 name: system-risk-gate
 description: "First-principles risk gate for destructive, system-level, or irreversible commands. Rejects checklist thinking — demands causal reasoning from fundamentals."
-version: 3.0.0
+version: 3.1.0
 category: devops
 ---
 
@@ -16,7 +16,7 @@ category: devops
 ## Trigger Categories
 
 ### A. System-Level
-`sudo` (any write), `/etc/` writes, `systemctl restart/reload/stop/mask/disable/isolate`, `modprobe`, `sysctl -w`, `chmod -R`/`chown -R` on system paths, package removal, `mount`/`umount`, `cryptsetup`, LVM ops, desktop session (`gsettings set` on power/session/screensaver, `loginctl`, `gnome-session-quit`)
+`sudo` (any write), `/etc/` writes, `systemctl restart/reload/stop/mask/disable/isolate/rescue/emergency/kexec`, `reboot`/`shutdown`/`poweroff`/`halt`/`telinit`, `modprobe`, `sysctl -w`, `chmod -R`/`chown -R` on system paths, package removal, `mount`/`umount`, `cryptsetup`, LVM ops, desktop session (`gsettings set` on power/session/screensaver, `loginctl`, `gnome-session-quit`)
 
 ### B. Destructive / Irreversible
 `rm -rf`, `dd`, `mkfs.*`, `fdisk`, `parted`, `wipefs`, `shred`, raw device writes, `git push --force`/`reset --hard`/`rebase`/`branch -D`/`clean -fdx`, `DROP TABLE/DATABASE`, `DELETE FROM`, `TRUNCATE`, `ALTER ... DROP`, Flyway on non-dev, `kubectl delete`, `helm uninstall`, `docker rm -f`/`system prune`, firewall flush
@@ -25,7 +25,22 @@ category: devops
 `ip link set ... down`, `nmcli device disconnect`, `ifdown`, `iptables`/`nft`/`ufw` rules, `sshd_config` edits, proxy/VPN disconnect
 
 ### Exclusions (no gate)
-Read-only `sudo` (`status`, `journalctl`, `grep`), additive installs, `git status/diff/log/commit/push` (non-force), `cp`/`mv`/`mkdir` in home, pure read commands, commands the user explicitly overrides
+Read-only `sudo` (`status`, `journalctl`, `grep`), additive installs, `git status/diff/log/commit/push` (non-force), `git rebase --continue/--abort/--skip`, `cp`/`mv`/`mkdir` in home, pure read commands, commands the user explicitly overrides
+
+---
+
+## Two-Layer Defense
+
+The gate uses two independent layers:
+
+| Layer | Mechanism | Role |
+|---|---|---|
+| **Plugin** (`__init__.py`) | Regex pattern matching | Fast, hard block — catches known dangerous command categories. Cannot be skipped by the agent. **BUT**: regex is inherently incomplete; novel dangerous commands will slip through. |
+| **SKILL.md** (this document) | Agent self-discipline | First-principles reasoning — agent is trained to recognize dangerous operations and apply the six questions even when the plugin didn't fire. Covers what patterns miss. **BUT**: relies on agent compliance. |
+
+The regex layer is a **detector**, not a **reasoner**. It answers "should the agent stop and think?" — not "what should the agent conclude?" The actual reasoning after the gate triggers IS first-principles, as specified below.
+
+**Design rule**: when adding a pattern to the plugin, also add it to the Trigger Categories above. The two must stay in sync. The SKILL.md categories are the source of truth; the plugin patterns are a best-effort implementation.
 
 ---
 
