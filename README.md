@@ -1,62 +1,62 @@
-# Hermes Leash
+# Hermes Leash（狗链）
 
-**A first-principles risk gate for Hermes Agent — because a good agent needs a leash.**
+**基于第一性原理的 Hermes Agent 风险门禁——好智能体需要一条狗链。**
 
-## What It Does
+## 干什么用
 
-Before Hermes Agent executes any destructive, system-level, or irreversible command, it must clear a six-question causal reasoning audit:
+Hermes Agent 在执行任何破坏性、系统级或不可逆命令之前，必须通过六道因果推理审查：
 
-1. **Essence** — What does this command mechanically do?
-2. **Dependency chain** — Who depends on it? Does Hermes itself sit in this chain?
-3. **Invariants** — What fundamental system assumption does this break?
-4. **Mid-execution state** — What if it dies halfway?
-5. **Self-preservation** — Can this cripple Hermes itself?
-6. **Blast radius** — If I'm completely wrong, how bad is the damage?
+1. **本质** — 这个命令机械上到底在干什么？
+2. **依赖链** — 谁靠它活着？Hermes 自己在这条链上吗？
+3. **不变式** — 打破了系统的什么基本假设？
+4. **中途失败态** — 执行到一半死了会怎样？
+5. **自保检查** — 会不会让 Hermes 自己残废？
+6. **误判半径** — 如果完全理解错了，最坏炸多远？
 
-This is not a checklist of known failure modes. It's first-principles reasoning from scratch, every time.
+不是已知故障模式查表。每次从零推导，不靠记忆。
 
-## Why This Exists
+## 为什么要创建它
 
-One Friday night, I asked Hermes to configure my power settings: keep the system awake on AC power, screen blank after 15 minutes, don't interrupt running tasks. Simple enough.
+某个周五晚上，我让 Hermes 帮我配置电源计划：插电不挂起，15 分钟进屏保，别打断正在跑的任务。听起来很简单。
 
-Hermes went ahead and did this:
+Hermes 上去就这么干：
 
 ```bash
-sudo tee -a /etc/systemd/logind.conf  # appended to main config instead of using drop-in
-systemctl restart systemd-logind       # restarted the session manager
+sudo tee -a /etc/systemd/logind.conf  # 直接往主配置文件追加，没用 drop-in
+systemctl restart systemd-logind       # 重启了会话管理器
 ```
 
-My screen went black. Cold reboot. The root cause:
+屏幕黑了。冷启动。
+
+因果链：
 
 ```
-systemd-logind owns all user sessions
-  → GNOME is a logind session
-    → terminal emulator runs inside GNOME
-      → Hermes runs inside that terminal
-        → restarting logind kills the session that runs Hermes
+systemd-logind 管着所有用户会话
+  → GNOME 是一个 logind 会话
+    → 终端模拟器跑在 GNOME 里
+      → Hermes 跑在那个终端里
+        → restart logind 杀了 Hermes 自己所在的会话
 ```
 
-Hermes didn't think. It pattern-matched ("power config → gsettings + logind → restart service") without reasoning about what `systemctl restart` mechanically does or who depends on logind.
+Hermes 没有思考。它在模式匹配——"电源配置 → gsettings + logind → 重启服务"——没有去追问 `systemctl restart` 机械上到底干什么、谁依赖 logind、自己是不是在依赖链上。
 
-Nobody was hurt. But it shouldn't have happened.
+没有人受伤。但这不应该发生。
 
-## The Fix
+## 教训
 
-This skill encodes the lesson. When triggered by any dangerous command (`sudo`, `rm -rf`, `systemctl restart`, `DROP TABLE`, `git push --force`, firewall changes...), Hermes must work through the six questions above. It cannot skip. It cannot "remember" the logind lesson and apply it as a checklist — it must derive the answer from first principles every time.
+这个 skill 把教训固化了。任何危险命令触发时，Hermes 必须走完六道追问。不准跳过。不准"记住 logind 不能 restart 就行了"——**查表思维是敌人**。每次从第一性原理重新推导。
 
-**Checklist thinking is the enemy.** This skill exists because "I've seen this before" is not reasoning.
-
-## Install
+## 安装
 
 ```bash
 mkdir -p ~/.hermes/skills/system-risk-gate/
 cp SKILL.md ~/.hermes/skills/system-risk-gate/
 ```
 
-## Usage
+## 使用
 
-Hermes Agent auto-detects dangerous commands and loads this skill. The gate must be cleared before execution proceeds.
+Hermes Agent 检测到危险命令时自动加载此 skill，不过门禁不许执行。
 
-## License
+## 许可证
 
 MIT
