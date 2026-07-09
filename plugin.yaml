@@ -1,0 +1,6 @@
+name: hermes-leash
+version: "1.0.0"
+description: "First-principles risk gate — blocks dangerous terminal commands until the agent completes a six-question causal reasoning audit."
+author: "tianyuegithub"
+hooks:
+  - pre_tool_call
